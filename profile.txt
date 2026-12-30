@@ -1,0 +1,6 @@
+# About you. The bot reads this file on every message, so you can edit and save it any time (no restart).
+# Lines starting with # are ignored. Write plain facts, one per line.
+Home city: Kochi, Kerala, India
+Travel documents: Voter ID only (no passport)
+Hotels: must be clean, well maintained and hygienic
+Money: prefers the cheapest options and free tools

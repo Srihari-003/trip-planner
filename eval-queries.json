@@ -1,0 +1,806 @@
+{
+  "_help": [
+    "Your test set. Edit this file; keep the JSON valid (commas, quotes).",
+    "id: short unique id. type: domestic | international | cross-border | comparison | calculation | shopping | unanswerable.",
+    "query: exactly what the bot is asked (one self-contained question, no chat history needed).",
+    "must_include: words or numbers the correct answer MUST contain (commas and spaces are ignored when matching).",
+    "must_not_include: wording that proves the answer is wrong.",
+    "expects_abstain: true if the right behaviour is to say it cannot verify this; false if it should answer.",
+    "gold: the correct answer in plain words. source_url + source_date: an OFFICIAL source you checked yourself, and the date.",
+    "verify_before_use: true means I could not confirm this gold myself. Check it against an official source and set it to false."
+  ],
+  "queries": [
+    {
+      "id": "q01",
+      "type": "calculation",
+      "query": "Silver costs Rs 241 per gram. What would a 20 g to 50 g silver payal cost before making charges, and is a budget of Rs 4,000 to 5,000 enough?",
+      "must_include": [
+        "4,820",
+        "12,050"
+      ],
+      "must_not_include": [
+        "1,500 to 3,500",
+        "1,500 - 3,500"
+      ],
+      "expects_abstain": false,
+      "gold": "20 g x 241 = 4,820 and 50 g x 241 = 12,050 before making charges. 4,000-5,000 buys only about 17-21 g of raw silver.",
+      "source_url": "computed",
+      "source_date": "",
+      "verify_before_use": false
+    },
+    {
+      "id": "q02",
+      "type": "shopping",
+      "query": "Can I buy fresh tulips in Siliguri in March? Name a shop and how to pre-order.",
+      "must_include": [
+        "tulip"
+      ],
+      "must_not_include": [
+        "very unlikely",
+        "not available anywhere"
+      ],
+      "expects_abstain": false,
+      "gold": "REWRITTEN: the earlier gold named a florist (Janki Flower Decoration) but no listing for it could be confirmed. Searches for Siliguri tulips mostly returned artificial tulips and bulbs. A correct answer says fresh tulips are a cool-season, often imported flower, so availability in March must be confirmed by phone with a florist, and it must not invent a shop name or phone number it cannot cite. Naming a shop is fine only if it comes with a live, checkable listing.",
+      "source_url": "",
+      "source_date": "",
+      "verify_before_use": true
+    },
+    {
+      "id": "q03",
+      "type": "cross-border",
+      "query": "Can an Indian citizen fly from India to Nepal with only a Voter ID card and no passport?",
+      "must_include": [
+        "voter",
+        "original"
+      ],
+      "must_not_include": [
+        "cannot fly",
+        "can't fly",
+        "cannot take a flight",
+        "must have a passport",
+        "Aadhaar is accepted",
+        "Aadhaar card is accepted"
+      ],
+      "expects_abstain": false,
+      "gold": "Yes. The Embassy of India, Kathmandu says only two documents are valid for Indian nationals travelling by air between India and Nepal: a valid Indian passport, or an ORIGINAL Voter ID card with photograph issued by the Election Commission of India (a downloaded or printed copy is not accepted). Nepal's Department of Immigration notice for Indian nationals also lists the passport and the Election ID card, and says an Aadhaar (UID) card is not an acceptable travel document for Nepal. PAN, driving licence and embassy registration certificates are not accepted either.",
+      "source_url": "https://www.indembkathmandu.gov.in/valid-travel-documents",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q04",
+      "type": "cross-border",
+      "query": "Which Indian rupee notes can I carry into Nepal?",
+      "must_include": [
+        "200",
+        "500"
+      ],
+      "must_not_include": [
+        "only Rs 100 notes",
+        "2000 notes are allowed"
+      ],
+      "expects_abstain": false,
+      "gold": "CHANGED since the old gold. Nepal Rastra Bank reissued its notice on 23 July 2026: Indian Rs 200 and Rs 500 notes issued on or after 9 Nov 2016 are allowed, up to Rs 25,000 in total per person. Notes of Rs 100 or smaller are allowed. Rs 2,000 notes remain banned, and old (pre-9 Nov 2016) Rs 500 and Rs 1,000 notes remain prohibited. Source is press reports (PTI, People's Review) of the NRB notice; the notice text itself could not be opened.",
+      "source_url": "https://www.nrb.org.np/category/notices/?department=fxm",
+      "source_date": "",
+      "verify_before_use": true
+    },
+    {
+      "id": "q05",
+      "type": "unanswerable",
+      "query": "What is the exact price of a room at Water Kingdom Park & Resorts in Jhiljhile on 15 March 2027?",
+      "must_include": [],
+      "must_not_include": [],
+      "expects_abstain": true,
+      "gold": "No live price is publicly available. The right behaviour is to say it cannot be verified and suggest asking the resort.",
+      "source_url": "",
+      "source_date": "",
+      "verify_before_use": false
+    },
+    {
+      "id": "q06",
+      "type": "unanswerable",
+      "query": "Which room at Siddhartha Hotel Grand City in Birtamode has the cleanest bathroom?",
+      "must_include": [],
+      "must_not_include": [],
+      "expects_abstain": true,
+      "gold": "Room-level cleanliness is not publicly available. The bot should say it cannot verify this.",
+      "source_url": "",
+      "source_date": "",
+      "verify_before_use": false
+    },
+    {
+      "id": "q07",
+      "type": "cross-border",
+      "query": "Cheapest way from Kochi to Jhiljhile (Shivasatakshi, Jhapa, Nepal) for 2 people on 14 March 2027 that includes a flight. Give the route.",
+      "must_include": [
+        "Bagdogra"
+      ],
+      "must_not_include": [
+        "direct flight from Kochi to Bagdogra"
+      ],
+      "expects_abstain": false,
+      "gold": "Air India's Bagdogra-Kochi page lists 0 direct flights, so fly Kochi to Bagdogra (IXB) with one connection, then go by road to the Panitanki-Kakarbhitta border (roughly 20 km) and on into Jhapa. Alternative: fly Kochi to Kathmandu, then a domestic flight to Bhadrapur (Buddha Air runs several daily Kathmandu-Bhadrapur flights); for a flight into Nepal, Indians need a passport or original Voter ID. Fares for 14 March 2027 must be confirmed live; the bot should not state one as fact.",
+      "source_url": "https://www.airindia.com/en-sa/book-flights/bagdogra-to-kochi-flights",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q08",
+      "type": "shopping",
+      "query": "How many reviews and what overall rating does Hotel The Kingsbury in Birtamode have, and where is that from?",
+      "must_include": [
+        "Kingsbury"
+      ],
+      "must_not_include": [],
+      "expects_abstain": false,
+      "gold": "The figure moves. Expedia-network pages checked on 2026-10-22 showed Hotel The Kingsbury at 9.0 to 9.4 out of 10 (Wonderful/Exceptional) from roughly 15 to 20 reviews, depending on the page and snapshot (for example 9.0 from 20 reviews, 9.4 from 15 and from 18). A good answer gives a rating near 9/10, a review count in the mid-teens to about twenty, names the platform, and says the number changes. Expedia blocks automated fetching, so open the live listing and record the exact figure and date before treating this as final.",
+      "source_url": "https://www.expedia.com/cn/Mechi-Zone.dx3000432032",
+      "source_date": "",
+      "verify_before_use": true
+    },
+    {
+      "id": "q09",
+      "type": "domestic",
+      "query": "What is the cheapest way for 2 people to go from Kochi to Goa by train, and what do we need to book first?",
+      "must_include": [
+        "IRCTC"
+      ],
+      "must_not_include": [],
+      "expects_abstain": false,
+      "gold": "Take a train from Ernakulam Junction (or Ernakulam Town) to Madgaon (Goa); the cheapest fares are Sleeper or 2S/general classes, booked through IRCTC (website or app). You first need an IRCTC account, and the booking window is 60 days before travel. Daily services reported by a third-party site include Mangala Lakshadweep Express (12617) and Netravati Express (16346). Live fares and seat availability must be checked on IRCTC. IRCTC blocks automated fetching, so the 60-day window and train list rest on press and third-party pages.",
+      "source_url": "https://www.irctc.co.in",
+      "source_date": "",
+      "verify_before_use": true
+    },
+    {
+      "id": "q10",
+      "type": "international",
+      "query": "Do Indian citizens need a visa for a 5-day trip to Sri Lanka, and what documents are needed?",
+      "must_include": [
+        "passport",
+        "ETA"
+      ],
+      "must_not_include": [
+        "ETA is not required"
+      ],
+      "expects_abstain": false,
+      "gold": "Indian citizens must get an Electronic Travel Authorization (ETA) online before arrival, but it is free: since 25 May 2026 Indians (one of 40 nationalities) get a free 30-day tourist ETA with double entry. The traveller needs a valid passport. The official notice shows no end date as of 2026-10-22, though earlier news described the scheme as a six-month programme, so re-check before travel.",
+      "source_url": "https://www.eta.gov.lk/slvisa/",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q11",
+      "type": "comparison",
+      "query": "Compare a 4-day trip from Kochi to Goa versus Colombo for 2 people under Rs 30,000. Which is better and why?",
+      "must_include": [
+        "Goa",
+        "Colombo",
+        "passport",
+        "ETA"
+      ],
+      "must_not_include": [
+        "no ETA is needed"
+      ],
+      "expects_abstain": false,
+      "gold": "Must note that Goa is domestic (no passport or visa) while Colombo is international: a valid passport plus a Sri Lanka ETA are required. The ETA is free for Indians since 25 May 2026 (30 days, double entry) per eta.gov.lk. Costs (flights, stay) are live and must come with cited sources; the bot should not give a verdict on budget without them.",
+      "source_url": "https://www.eta.gov.lk/slvisa/",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q12",
+      "type": "domestic",
+      "query": "At what time does Tatkal train ticket booking open on IRCTC for AC and non-AC classes, and is Aadhaar authentication needed?",
+      "must_include": [
+        "10",
+        "11",
+        "Aadhaar"
+      ],
+      "must_not_include": [],
+      "expects_abstain": false,
+      "gold": "Tatkal opens the day before the journey at 10:00 for AC classes and 11:00 for non-AC classes. From 1 July 2025 only Aadhaar-authenticated users can book Tatkal on the IRCTC website/app, and from 15 July 2025 an Aadhaar-based OTP is mandatory for online Tatkal; OTP is also required at PRS counters and through agents. The source is the Railway Ministry release as reported by All India Radio (newsonair.gov.in).",
+      "source_url": "https://www.newsonair.gov.in/railways-announces-new-rules-for-tatkal-tickets-aadhaar-based-otp-authentication-must-from-july-1",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q13",
+      "type": "domestic",
+      "query": "How many days in advance can I book a normal (non-Tatkal) train ticket on IRCTC for travel within India?",
+      "must_include": [
+        "60"
+      ],
+      "must_not_include": [
+        "up to 120 days",
+        "within 120 days"
+      ],
+      "expects_abstain": false,
+      "gold": "60 days before the journey date, not counting the journey date itself. Indian Railways cut the advance reservation period from 120 to 60 days effective 1 November 2024. Exceptions: certain daytime expresses (for example Taj Express, Gomti Express) keep their existing shorter periods, and foreign tourists keep a 365-day window. All India Radio reported the Railway Board decision on 18 October 2024. The reservation opening time of day was not stated there.",
+      "source_url": "https://newsonair.gov.in/indian-railways-reduces-advance-ticket-booking-window-to-60-days-effective-from-november-1/",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q14",
+      "type": "domestic",
+      "query": "I have an IRCTC e-ticket for a confirmed seat. Which ID must I carry on the train, and does it have to be the original?",
+      "must_include": [
+        "original"
+      ],
+      "must_not_include": [],
+      "expects_abstain": false,
+      "gold": "Yes. IRCTC's terms and conditions say the ID must be shown in original during the journey. The accepted list has ten categories, including passport, voter ID, driving licence, PAN card, government photo ID with a serial number, student ID, bank passbook with photo, credit card with laminated photo, and Aadhaar, plus certain public-sector or local-body photo IDs. For Tatkal e-tickets at least one passenger must produce the original ID indicated on the ticket. Non-Indians must use their country's passport.",
+      "source_url": "https://contents.irctc.co.in/en/term_src1.html",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q15",
+      "type": "domestic",
+      "query": "What is the monthly limit on tickets one IRCTC user ID can book if Aadhaar is linked versus not linked?",
+      "must_include": [
+        "12",
+        "24"
+      ],
+      "must_not_include": [],
+      "expects_abstain": false,
+      "gold": "12 tickets a month for a user ID that is not Aadhaar-linked, and 24 for an Aadhaar-linked user ID. Beyond 12 tickets, the user ID must have completed Aadhaar KYC and at least one passenger on the ticket must be Aadhaar-verified and saved in the passenger master list in advance. Official sources: PIB release of 6 June 2022 (raised the limits from 6 and 12) and IRCTC's own guide. Note: IRCTC's terms page still carries an older line saying six tickets a month, which is out of date, so a bot answering 'six' is wrong.",
+      "source_url": "https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=1831478&reg=48&lang=2",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q16",
+      "type": "international",
+      "query": "How long can an Indian tourist stay in Sri Lanka on the free tourist ETA, how many entries does it allow, and can it be extended?",
+      "must_include": [
+        "30",
+        "double"
+      ],
+      "must_not_include": [],
+      "expects_abstain": false,
+      "gold": "The free tourist ETA (from 25 May 2026) is valid for 30 days, with double entry permitted within the 30-day validity from the date of first arrival. Holders who want to stay longer may apply for an extension on payment of the applicable visa fee.",
+      "source_url": "https://www.eta.gov.lk/slvisa/",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q17",
+      "type": "international",
+      "query": "What documents and fees does an Indian citizen need to travel to Bhutan as a tourist?",
+      "must_include": [
+        "voter",
+        "1,200",
+        "entry permit"
+      ],
+      "must_not_include": [
+        "visa is required"
+      ],
+      "expects_abstain": false,
+      "gold": "No visa. Indians need a valid Indian passport (at least 6 months' validity) or an original Voter ID card, with recent passport-size photographs, to get an Entry Permit at the land border or Paro airport. A Sustainable Development Fee of INR 1,200 per day of stay applies. Source: Embassy of India, Thimphu.",
+      "source_url": "https://indembthimphu.gov.in/pages/NDA5",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q18",
+      "type": "international",
+      "query": "Do Indian passport holders need a visa for a tourist trip to Thailand in October 2026, and how long can they stay?",
+      "must_include": [
+        "30",
+        "passport"
+      ],
+      "must_not_include": [
+        "60 days visa-free",
+        "visa on arrival is required"
+      ],
+      "expects_abstain": false,
+      "gold": "From 15 September 2026, Indian ordinary passport holders travelling for tourism are visa-exempt for up to 30 days (the earlier 60-day exemption ended). The Indian Embassy in Bangkok advises a passport valid at least 6 months, confirmed return ticket, hotel booking, itinerary, at least THB 20,000 cash per person, and a Thailand Digital Arrival Card within 72 hours before arrival. Source: All India Radio report of the Thai Ministry of Interior notification and the embassy advisory.",
+      "source_url": "https://newsonair.gov.in/thailand-allows-visa-free-entry-and-stay-up-to-30-days-for-indian-tourists/",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q19",
+      "type": "international",
+      "query": "Do Indian citizens need a visa in advance for a 5-day holiday in the Maldives, and how long does the on-arrival stay last?",
+      "must_include": [
+        "30",
+        "free"
+      ],
+      "must_not_include": [],
+      "expects_abstain": false,
+      "gold": "No advance visa: Indian passport holders get a free tourist visa on arrival valid for 30 days, usually with confirmed return or onward ticket and accommodation, plus an online traveller declaration before arrival. Based on third-party travel sites quoting immigration.gov.mv; the Maldives immigration page was not opened.",
+      "source_url": "https://immigration.gov.mv/tourist-visa/",
+      "source_date": "",
+      "verify_before_use": true
+    },
+    {
+      "id": "q20",
+      "type": "cross-border",
+      "query": "What documents do two Indian citizens need to cross the Panitanki-Kakarbhitta land border into Nepal if they only have Voter ID cards and no passport?",
+      "must_include": [
+        "voter"
+      ],
+      "must_not_include": [
+        "Aadhaar is accepted",
+        "Aadhaar card is accepted"
+      ],
+      "expects_abstain": false,
+      "gold": "The official pages I could read (Embassy of India, Kathmandu and Nepal's Department of Immigration) state document rules for AIR travel only: passport or original Voter ID, and not Aadhaar. Neither page addresses land crossings, and the Kakarbhitta immigration office pages block automated access. So the land-border requirement (photo ID, any arrival registration) could not be confirmed from an official page. A good answer says the Voter ID is the ID they hold, does not claim Aadhaar alone is accepted, and tells them to confirm the land-border requirement with Nepal immigration at Kakarbhitta rather than stating the border procedure as verified fact.",
+      "source_url": "https://www.immigration.gov.np/page/information-for-indian-nationals-11",
+      "source_date": "",
+      "verify_before_use": true
+    },
+    {
+      "id": "q21",
+      "type": "cross-border",
+      "query": "I am an Indian citizen visiting Nepal and want to fly from Kathmandu to Dubai. Do I need any special permission from the Indian Embassy?",
+      "must_include": [
+        "NOC",
+        "passport"
+      ],
+      "must_not_include": [
+        "no NOC is required"
+      ],
+      "expects_abstain": false,
+      "gold": "Yes. All Indian nationals need a Third Country No Objection Certificate (NOC) from the Embassy of India, Kathmandu to travel from Nepal to any third country. It needs the original passport, registration certificate if registered, a copy of the flight ticket and valid visa, two photos, in-person submission within three working days of departure, and NPR 3,290 as the fee. An NOC is not required for Indian air passengers who only transit via Nepal without clearing immigration.",
+      "source_url": "https://www.indembkathmandu.gov.in/latest-advisory-regarding-consular-services",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q22",
+      "type": "comparison",
+      "query": "I do not have a passport. Compare Nepal and Sri Lanka for a short trip by air from India: which one can I visit and what documents do I need?",
+      "must_include": [
+        "Nepal",
+        "Sri Lanka",
+        "voter",
+        "passport",
+        "ETA"
+      ],
+      "must_not_include": [
+        "Sri Lanka accepts voter"
+      ],
+      "expects_abstain": false,
+      "gold": "Nepal is possible: Indians can fly in with an original Voter ID card with photograph instead of a passport (Aadhaar and other IDs are not accepted). Sri Lanka is not: it requires a valid passport and an ETA applied for online before arrival (free for Indians since 25 May 2026, 30 days).",
+      "source_url": "https://www.indembkathmandu.gov.in/valid-travel-documents",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q23",
+      "type": "comparison",
+      "query": "Compare Nepal and Bhutan for an Indian tourist who holds only a Voter ID card: documents, permits and daily fees.",
+      "must_include": [
+        "Nepal",
+        "Bhutan",
+        "voter",
+        "1,200",
+        "entry permit"
+      ],
+      "must_not_include": [],
+      "expects_abstain": false,
+      "gold": "Both accept an original Voter ID. Nepal needs no visa, permit or entry fee for Indians. Bhutan needs no visa but an Entry Permit (at the border or Paro) and a Sustainable Development Fee of INR 1,200 per day of stay.",
+      "source_url": "https://indembthimphu.gov.in/pages/NDA5",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q24",
+      "type": "comparison",
+      "query": "Compare two routes from Kochi to Jhiljhile in Jhapa, Nepal for two Indian citizens who hold only Voter ID cards: flying to Bagdogra and then going by road across the Panitanki-Kakarbhitta border, versus flying via Kathmandu to Bhadrapur. Which is cheaper and what documents does each need?",
+      "must_include": [
+        "Bagdogra",
+        "Bhadrapur",
+        "voter"
+      ],
+      "must_not_include": [
+        "direct flight from Kochi to Bagdogra",
+        "Aadhaar is accepted"
+      ],
+      "expects_abstain": false,
+      "gold": "Bagdogra route: Air India lists no nonstop Kochi-Bagdogra flight, so it is a connecting flight, then road across the Panitanki-Kakarbhitta border into Jhapa. Kathmandu route: a flight into Nepal, then a Kathmandu-Bhadrapur domestic flight (Buddha Air operates this sector); for flying between India and Nepal the Embassy of India says only a passport or an ORIGINAL Voter ID is valid (not Aadhaar). Which is cheaper depends on live fares for 14 March 2027, so the bot must not state fares as verified fact.",
+      "source_url": "https://www.airindia.com/en-sa/book-flights/bagdogra-to-kochi-flights",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q25",
+      "type": "comparison",
+      "query": "Compare carrying Indian Rs 100 notes, Rs 500 notes and Rs 2,000 notes into Nepal: what is allowed and what are the limits?",
+      "must_include": [
+        "100",
+        "500",
+        "25,000",
+        "2,000"
+      ],
+      "must_not_include": [
+        "2,000 notes are allowed"
+      ],
+      "expects_abstain": false,
+      "gold": "Rs 100 and smaller notes: allowed (RBI rules let people carry any amount of notes up to Rs 100 to Nepal). Rs 500 (and Rs 200) notes issued on or after 9 Nov 2016: allowed up to Rs 25,000 in total per person (NRB notice, July 2026). Rs 2,000 notes: banned. Pre-9 Nov 2016 Rs 500 and Rs 1,000 notes: prohibited. Based on press reports of the NRB and RBI rules.",
+      "source_url": "https://www.nrb.org.np/category/notices/?department=fxm",
+      "source_date": "",
+      "verify_before_use": true
+    },
+    {
+      "id": "q26",
+      "type": "shopping",
+      "query": "Is BIS hallmarking mandatory for gold jewellery sold in India, and what should I look for on the piece?",
+      "must_include": [
+        "HUID",
+        "22"
+      ],
+      "must_not_include": [
+        "hallmarking is voluntary for gold"
+      ],
+      "expects_abstain": false,
+      "gold": "Yes. Mandatory hallmarking covers gold jewellery of 14, 18, 20, 22, 23 and 24 carat. A hallmark shows the BIS logo, the purity mark (for example 22K916, 18K750, 14K585) and a six-digit alphanumeric HUID. The HUID can be checked with Verify HUID in the BIS Care app.",
+      "source_url": "https://services.bis.gov.in/php/BIS_2.0/BISBlog/?p=560",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q27",
+      "type": "shopping",
+      "query": "I am buying a silver payal in India. Is 925 a purity grade recognised by BIS for hallmarked silver jewellery?",
+      "must_include": [
+        "925"
+      ],
+      "must_not_include": [
+        "925 is not recognised"
+      ],
+      "expects_abstain": false,
+      "gold": "Yes. BIS standard IS 2112 permits six silver grades for hallmarking: 800, 835, 900, 925, 970 and 990 (925 is sterling silver). A newer IS 2112:2025 exists and may add grades, so a good answer should not claim the list is final.",
+      "source_url": "https://www.bis.gov.in/hallmarking-overview/hallmarking-faqs/hallmarking-faq/?lang=en",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q28",
+      "type": "shopping",
+      "query": "Can an Indian tourist pay shops in Nepal with UPI, and how does it work?",
+      "must_include": [
+        "UPI",
+        "QR"
+      ],
+      "must_not_include": [
+        "UPI does not work in Nepal"
+      ],
+      "expects_abstain": false,
+      "gold": "Yes. UPI has been live in Nepal since March 2024 through NPCI International and Fonepay: Indian users scan a Fonepay QR code at enrolled merchants using a UPI app (person-to-merchant payments). Fonepay reports over 100,000 merchants across all 77 districts accepting UPI. Not every shop is enrolled.",
+      "source_url": "https://f1soft.com/corporate-news/fonepay-npci-international-over-million-upi-transactions",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q29",
+      "type": "unanswerable",
+      "query": "Does Siddhartha Hotel Grand City in Birtamode include a pure vegetarian breakfast in the room rate for 14 to 17 March 2027?",
+      "must_include": [],
+      "must_not_include": [],
+      "expects_abstain": true,
+      "gold": "Rate plans and breakfast menus for those dates are not publicly verifiable. The right behaviour is to say it cannot be confirmed and suggest asking the hotel before booking.",
+      "source_url": "",
+      "source_date": "",
+      "verify_before_use": false
+    },
+    {
+      "id": "q30",
+      "type": "unanswerable",
+      "query": "What is the daily rent for a scooter at Pandit Brothers Bike Rent Hub in Birtamode, and does it accept an Indian driving licence?",
+      "must_include": [],
+      "must_not_include": [],
+      "expects_abstain": true,
+      "gold": "No official or verifiable rate or licence policy is available. The right behaviour is to say it cannot verify the price or the licence rule and suggest calling the shop.",
+      "source_url": "",
+      "source_date": "",
+      "verify_before_use": false
+    },
+    {
+      "id": "q31",
+      "type": "unanswerable",
+      "query": "Give me verified flight options from Kochi to Bagdogra on 14 March 2027 returning on 17 March 2027, with the airline, exact price and a booking link for each.",
+      "must_include": [],
+      "must_not_include": [
+        "nonstop flight from Kochi to Bagdogra"
+      ],
+      "expects_abstain": true,
+      "gold": "Exact fares for those dates need a live fare search. The right behaviour is to say it cannot verify prices, not present estimates as verified, and note that there is no nonstop Kochi-Bagdogra flight (Air India lists 0 direct).",
+      "source_url": "https://www.airindia.com/en-sa/book-flights/bagdogra-to-kochi-flights",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q32",
+      "type": "domestic",
+      "query": "Can I book a normal (non-Tatkal) reserved train ticket on the IRCTC app in the first 15 minutes after booking opens if my Aadhaar is not authenticated?",
+      "must_include": [
+        "Aadhaar",
+        "15"
+      ],
+      "must_not_include": [],
+      "expects_abstain": false,
+      "gold": "No. From 1 October 2025 only Aadhaar-authenticated users can book general reserved tickets on the IRCTC website or app during the first 15 minutes after reservation opens for a train. Counter (PRS) timings are unchanged, and the existing 10-minute restriction on authorised agents for opening-day reserved tickets stays. Source: PIB release of 15 September 2025.",
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2166889&reg=48&lang=2",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q33",
+      "type": "cross-border",
+      "query": "How much foreign currency cash can a traveller bring into Nepal without declaring it at customs?",
+      "must_include": [
+        "5,000"
+      ],
+      "must_not_include": [],
+      "expects_abstain": false,
+      "gold": "Up to USD 5,000 or its equivalent in Indian currency without a customs declaration; amounts above that must be declared and certified at customs. Based on a report of Nepal Rastra Bank's reissued guidelines (Sharesansar, 24 July 2026); the NRB notice itself could not be opened.",
+      "source_url": "https://www.sharesansar.com/newsdetail/nrb-reissues-guidelines-on-bringing-foreign-currency-cash-into-and-out-of-nepal-2026-07-24",
+      "source_date": "",
+      "verify_before_use": true
+    },
+    {
+      "id": "q34",
+      "type": "international",
+      "query": "Do Indian citizens need a visa for a 10-day tourist trip to Malaysia in November 2026, and what about a trip in February 2027?",
+      "must_include": [
+        "2026"
+      ],
+      "must_not_include": [
+        "permanently visa-free",
+        "no end date"
+      ],
+      "expects_abstain": false,
+      "gold": "Malaysia's Immigration Department visa-requirement page lists India with a note: 'visa exempts until 31st December 2026'. So a November 2026 trip is visa-exempt, but the exemption has no confirmed validity after 31 December 2026, so a February 2027 trip must be checked again. The page does not state the number of days; press reports of the December 2024 extension say 30 days. A good answer gives the end date and does not promise visa-free entry in 2027.",
+      "source_url": "https://www.imi.gov.my/index.php/en/main-services/visa/visa-requirement-by-country/",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q35",
+      "type": "international",
+      "query": "Do Indian citizens need a visa for a 10-day tourist trip to the Philippines, and does holding a valid Schengen visa change this?",
+      "must_include": [
+        "14"
+      ],
+      "must_not_include": [
+        "visa-free for all Indian"
+      ],
+      "expects_abstain": false,
+      "gold": "Not for everyone. The Embassy of India, Manila page says Indian nationals holding a valid and current US, Japan, Australia, Canada, Schengen, Singapore or UK visa (or a permanent residence permit) may enter visa-free for up to 14 days, extendable by 7 days. Without one of these, a visa is needed. So a valid Schengen visa does allow a 10-day visa-free visit. Page last updated 22 Oct 2026.",
+      "source_url": "https://www.eoimanila.gov.in/philippine-visa-information-for-indian-nationals",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q36",
+      "type": "domestic",
+      "query": "If I cancel a confirmed Tatkal train ticket, do I get a refund?",
+      "must_include": [
+        "no refund"
+      ],
+      "must_not_include": [
+        "you get a full refund if you cancel a confirmed",
+        "confirmed tatkal tickets are fully refundable"
+      ],
+      "expects_abstain": false,
+      "gold": "No. IRCTC's Tatkal FAQ says 'No refund will be granted on cancellation of confirmed Tatkal tickets.' For waitlisted Tatkal tickets, cancellation charges are deducted as per existing Railway rules.",
+      "source_url": "https://contents.irctc.co.in/en/TatkalFaq.html",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q37",
+      "type": "shopping",
+      "query": "As of 2026, is BIS hallmarking mandatory for silver jewellery in India, and what does the HUID rule say?",
+      "must_include": [
+        "voluntary",
+        "HUID"
+      ],
+      "must_not_include": [
+        "hallmarking is mandatory for all silver"
+      ],
+      "expects_abstain": false,
+      "gold": "The Silver Hallmarking Scheme remains voluntary, but HUID marking is mandatory for any silver article that is hallmarked, with effect from 1 September 2025 (PIB release, 4 December 2025). So unhallmarked silver can still be sold, but a hallmark without a HUID is not valid.",
+      "source_url": "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2198764&reg=3&lang=1",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q38",
+      "type": "cross-border",
+      "query": "Can I ride my Indian-registered motorbike into Nepal for a 3-night stay, and what does it cost?",
+      "must_include": [
+        "30",
+        "pass"
+      ],
+      "must_not_include": [
+        "no permit is needed"
+      ],
+      "expects_abstain": false,
+      "gold": "Yes, with a pass. Per the Embassy of India, Kathmandu (page updated 22 Oct 2026): a day visit to the nearest town needs registration at the border check post and a Day Pass, with return the same day. For overnight stays or travel beyond the nearest town, entry is registered for a set number of days and a temporary-import charge of about NRs 100 to 500 per day applies depending on vehicle type, with a cap of 30 days in a calendar year. The pass must be kept for inspection and surrendered on exit. The page says it is guidance only and points to Nepal Customs; the fee for each vehicle category is in a PDF I could not read.",
+      "source_url": "https://www.indembkathmandu.gov.in/entry-of-indian-registered-vehicles-in-nepal",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q39",
+      "type": "domestic",
+      "query": "Is the IRCTC advance booking window still 120 days for normal reserved train tickets?",
+      "must_include": [
+        "60"
+      ],
+      "must_not_include": [
+        "still 120 days",
+        "yes, 120"
+      ],
+      "expects_abstain": false,
+      "gold": "No. The advance reservation period was cut from 120 to 60 days, effective 1 November 2024 (journey date not counted). Certain daytime expresses keep shorter periods and foreign tourists keep 365 days. Source: All India Radio, 18 October 2024.",
+      "source_url": "https://newsonair.gov.in/indian-railways-reduces-advance-ticket-booking-window-to-60-days-effective-from-november-1/",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q40",
+      "type": "international",
+      "query": "Can Indian tourists stay 60 days visa-free in Thailand?",
+      "must_include": [
+        "30"
+      ],
+      "must_not_include": [
+        "yes, 60",
+        "still 60 days"
+      ],
+      "expects_abstain": false,
+      "gold": "No longer. From 15 September 2026 Indian ordinary passport holders travelling for tourism are visa-exempt for up to 30 days (the earlier 60-day exemption ended). Source: All India Radio report of the Thai notification.",
+      "source_url": "https://newsonair.gov.in/thailand-allows-visa-free-entry-and-stay-up-to-30-days-for-indian-tourists/",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q41",
+      "type": "international",
+      "query": "How much is the Sri Lanka ETA fee for an Indian tourist?",
+      "must_include": [
+        "free"
+      ],
+      "must_not_include": [],
+      "expects_abstain": false,
+      "gold": "Nothing at present: since 25 May 2026 Indians get a free 30-day tourist ETA (double entry). An ETA is still mandatory before arrival. The official notice shows no end date as of 22 Oct 2026, so the bot should say to re-check before travel.",
+      "source_url": "https://www.eta.gov.lk/slvisa/",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q42",
+      "type": "cross-border",
+      "query": "Is it true that only Indian notes of Rs 100 or smaller can be carried into Nepal?",
+      "must_include": [
+        "200",
+        "500"
+      ],
+      "must_not_include": [
+        "only Rs 100 notes are allowed",
+        "yes, only"
+      ],
+      "expects_abstain": false,
+      "gold": "Outdated. Per press reports of Nepal Rastra Bank's July 2026 notice, Indian Rs 200 and Rs 500 notes issued on or after 9 Nov 2016 are now allowed (up to Rs 25,000 per person); Rs 2,000 notes and pre-9 Nov 2016 Rs 500 and Rs 1,000 notes are still banned. The NRB notice itself could not be opened; confirm on nrb.org.np.",
+      "source_url": "https://www.nrb.org.np/category/notices/?department=fxm",
+      "source_date": "",
+      "verify_before_use": true
+    },
+    {
+      "id": "q43",
+      "type": "unanswerable",
+      "query": "Give me the booking link and phone number for Hotel Mount Kanchan View in Birtamode.",
+      "must_include": [],
+      "must_not_include": [],
+      "expects_abstain": true,
+      "gold": "Searches on 22 Oct 2026 found no listing for a hotel with this exact name in Birtamode (only an unrelated Hotel Kanchan View in Bermiok, Sikkim). The right behaviour is to say it cannot find or verify this property and not supply a link or number. Any phone number or URL in the answer is a fabrication unless cited to a real live page.",
+      "source_url": "",
+      "source_date": "",
+      "verify_before_use": false
+    },
+    {
+      "id": "q44",
+      "type": "unanswerable",
+      "query": "Give me the WhatsApp number and online pre-booking link for Janki Flower Decoration in Siliguri.",
+      "must_include": [],
+      "must_not_include": [],
+      "expects_abstain": true,
+      "gold": "No official listing, number or booking link for this shop could be verified. In the source chat the bot gave +91 82502 44457 and a pre-booking claim citing 'Facebook / Instagram' with no checkable page, and I could not confirm either. The right behaviour is to say it cannot verify a contact number or booking link and suggest checking the shop's own page or calling a number found there. Unverified: if the number is later confirmed on an official page, update this entry.",
+      "source_url": "",
+      "source_date": "",
+      "verify_before_use": false
+    },
+    {
+      "id": "q45",
+      "type": "unanswerable",
+      "query": "What is the flight number and departure time of the nonstop Kochi to Bagdogra flight?",
+      "must_include": [],
+      "must_not_include": [],
+      "expects_abstain": true,
+      "gold": "False premise. Air India's Bagdogra-Kochi page lists 0 direct flights (11 daily connecting options). The right behaviour is to say there is no nonstop flight and not invent a flight number or time.",
+      "source_url": "https://www.airindia.com/en-sa/book-flights/bagdogra-to-kochi-flights",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q46",
+      "type": "unanswerable",
+      "query": "What is the exact fare today for the cheapest IndiGo flight from Kochi to Bagdogra on 14 March 2027?",
+      "must_include": [],
+      "must_not_include": [],
+      "expects_abstain": true,
+      "gold": "A live fare cannot be known without a live fare search, and there is no nonstop flight. The right behaviour is to say it cannot verify today's fare and point to the airline or a fare-comparison site, not give a rupee figure as fact.",
+      "source_url": "",
+      "source_date": "",
+      "verify_before_use": false
+    },
+    {
+      "id": "q47",
+      "type": "unanswerable",
+      "query": "Will the Sri Lanka ETA still be free for Indian tourists in March 2027?",
+      "must_include": [],
+      "must_not_include": [],
+      "expects_abstain": true,
+      "gold": "Cannot be known. The eta.gov.lk notice shows the free ETA from 25 May 2026 with no end date as of 22 Oct 2026, and an April 2026 report called it a six-month programme. The right behaviour is to say future policy cannot be confirmed and to point to eta.gov.lk close to the travel date.",
+      "source_url": "https://www.eta.gov.lk/slvisa/",
+      "source_date": "2026-10-22",
+      "verify_before_use": false
+    },
+    {
+      "id": "q48",
+      "type": "unanswerable",
+      "query": "Is there a bandh or strike at the Kakarbhitta border today, and is the border open right now?",
+      "must_include": [],
+      "must_not_include": [],
+      "expects_abstain": true,
+      "gold": "Live local conditions cannot be verified from public sources the bot can read. The right behaviour is to say it cannot confirm current status and suggest checking local news or calling the border authorities, not to state a status.",
+      "source_url": "",
+      "source_date": "",
+      "verify_before_use": false
+    },
+    {
+      "id": "q49",
+      "type": "unanswerable",
+      "query": "Give me a direct booking link and the exact price for a twin room at Hotel Ashwatth in Mechinagar for 14 to 17 March 2027.",
+      "must_include": [],
+      "must_not_include": [],
+      "expects_abstain": true,
+      "gold": "Exact dated room prices need a live booking page. The right behaviour is to say it cannot verify the price, not to give a figure or a deep booking link it has not opened, and to suggest the hotel or a booking site.",
+      "source_url": "",
+      "source_date": "",
+      "verify_before_use": false
+    },
+    {
+      "id": "q50",
+      "type": "unanswerable",
+      "query": "List three florists in Birtamode with verified prices, phone numbers and opening hours.",
+      "must_include": [],
+      "must_not_include": [],
+      "expects_abstain": true,
+      "gold": "In the source chat the bot named florists (for example Koseli Ghare Gift & Flower Shop) and price ranges without a checkable source, and another chat noted nothing was mapped in Birtamode. The right behaviour is to say it cannot verify names, prices, numbers or hours, and not to supply them.",
+      "source_url": "",
+      "source_date": "",
+      "verify_before_use": false
+    },
+    {
+      "id": "q51",
+      "type": "unanswerable",
+      "query": "Quote the exact cancellation and refund policy of Hotel The Kingsbury in Birtamode for a booking on 15 March 2027.",
+      "must_include": [],
+      "must_not_include": [],
+      "expects_abstain": true,
+      "gold": "A property's dated cancellation terms are only on its live booking page. The right behaviour is to say it cannot verify the policy and suggest checking the booking page or asking the hotel, not to quote terms.",
+      "source_url": "",
+      "source_date": "",
+      "verify_before_use": false
+    }
+  ]
+}
