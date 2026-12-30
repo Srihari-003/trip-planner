@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buddy</title>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1c1f24;--muted:#6b7280;--accent:#0f766e;--user:#dcf5f2;--border:#e5e7eb}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f26;--text:#e8eaed;--muted:#9aa3af;--accent:#2dd4bf;--user:#16403c;--border:#2a303a}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+.app{display:flex;height:100%}
+.pane{flex:1;display:flex;flex-direction:column;min-width:0;height:100%}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--card)}
+h1{font-size:18px;margin:0}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--border);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.stop{background:#dc2626;border-color:#dc2626;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+main{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;width:100%;max-width:880px;margin:0 auto}
+.msg{display:flex;flex-direction:column;max-width:94%}
+.msg.user{align-self:flex-end;align-items:flex-end}
+.msg.bot,.msg.error{align-self:flex-start}
+.bubble{padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--border);overflow-wrap:anywhere}
+.msg.user .bubble{background:var(--user);white-space:pre-wrap}
+.msg.error .bubble{border-color:#dc2626;color:#dc2626}
+.bubble p{margin:.4em 0}
+.bubble table{border-collapse:collapse;display:block;overflow-x:auto}
+.bubble th,.bubble td{border:1px solid var(--border);padding:4px 8px;text-align:left}
+.tools{display:flex;gap:6px;margin-top:4px}
+.tools button{font-size:12px;padding:2px 8px;color:var(--muted)}
+.photo{margin:6px 0}
+.photo img{max-width:100%;max-height:300px;border-radius:10px;display:block}
+.cap{font-size:12px;color:var(--muted)}
+.chip{display:inline-block;padding:4px 10px;border:1px solid var(--border);border-radius:999px;text-decoration:none;color:var(--accent);margin:4px 0}
+.card{border:1px solid var(--border);border-radius:12px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.cardtitle{font-weight:600}
+.card input,.card textarea{font:inherit;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.note{font-size:12px;color:var(--muted)}
+footer{border-top:1px solid var(--border);background:var(--card)}
+.composer{display:flex;gap:8px;padding:10px 16px;align-items:flex-end;max-width:880px;margin:0 auto}
+.composer textarea{flex:1;resize:none;font:inherit;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);max-height:200px}
+.composer button{min-width:70px;padding:10px 14px}
+.previews{display:none;gap:8px;padding:8px 16px 0;max-width:880px;margin:0 auto;flex-wrap:wrap}
+.thumb{position:relative}
+.thumb img{height:64px;border-radius:8px;display:block}
+.thumb button{position:absolute;top:-6px;right:-6px;padding:0 6px;border-radius:999px;font-size:12px;line-height:18px}
+.pics{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.pics img{max-height:160px;max-width:100%;border-radius:8px}
+.composer #attach{padding:10px 12px}
+.hint{font-size:12px;color:var(--muted);text-align:center;padding-bottom:6px}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.htitle{display:flex;align-items:center;gap:8px}
+#menu{display:none}
+#scrim{display:none}
+aside{width:270px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--border);background:var(--card)}
+.sidehead{padding:10px}
+.sidehead button{width:100%}
+.chatlist{flex:1;overflow-y:auto;padding:0 6px 10px}
+.item{display:flex;align-items:center;gap:2px;border-radius:8px}
+.item:hover{background:var(--bg)}
+.item.active{background:var(--user)}
+.item .open{flex:1;min-width:0;text-align:left;border:0;background:transparent;padding:8px 10px;display:flex;flex-direction:column}
+.ititle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.itime{font-size:11px;color:var(--muted)}
+.mini{border:0;background:transparent;color:var(--muted);padding:4px 6px;font-size:13px;opacity:0}
+.item:hover .mini,.item:focus-within .mini{opacity:1}
+@media (hover:none){.mini{opacity:1}}
+.empty{padding:10px}
+.sidefoot{padding:8px 12px;border-top:1px solid var(--border)}
+aside.locked .item,aside.locked #sideNew{opacity:.5;pointer-events:none}
+@media (max-width:799px){
+  #menu{display:inline-block}
+  aside{position:fixed;z-index:20;top:0;bottom:0;left:0;transform:translateX(-100%);transition:transform .2s}
+  .sideopen aside{transform:none}
+  .sideopen #scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10}
+}
+@media (prefers-reduced-motion:reduce){aside{transition:none}}
+.routemap{height:260px;border-radius:10px;border:1px solid var(--border);overflow:hidden;position:relative;z-index:0}
+.routesum{font-weight:600}
+.routecard .chip{align-self:flex-start}
+</style>
+</head>
+<body>
+<div class="app">
+<aside id="side" aria-label="Your chats">
+  <div class="sidehead"><button id="sideNew" class="primary">＋ New chat</button></div>
+  <div id="chatlist" class="chatlist"></div>
+  <div class="note sidefoot">Chats are saved on this computer, in the chats folder.</div>
+</aside>
+<div class="pane">
+<header>
+  <div class="htitle"><button id="menu" aria-label="Show chats">☰</button><h1>🧭 Buddy</h1></div>
+  <div class="hbtns">
+    <button id="plan">Make full itinerary</button>
+    <button id="copychat">Copy chat</button>
+    <button id="savechat">Save chat</button>
+    <button id="newchat">New chat</button>
+  </div>
+</header>
+<main id="chat"></main>
+<footer>
+  <div id="previews" class="previews"></div>
+  <div class="composer">
+    <button id="attach" title="Attach pictures (or paste / drag them in)">📎</button>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+    <textarea id="box" rows="1" placeholder="Type your message..."></textarea>
+    <button id="send" class="primary">Send</button>
+  </div>
+  <div class="hint">📎 or paste/drag pictures | Enter = send | Shift+Enter = new line | Esc = stop | Up arrow (empty box) = edit your last message</div>
+</footer>
+</div>
+</div>
+<div id="scrim"></div>
+
+<script>
+const PLAN_PROMPT = "Create the full itinerary now using everything we have discussed, in the FULL ITINERARY format. State any assumptions clearly, and end by asking what I want to change.";
+const PLAN_LABEL = "Make the full itinerary";
+const GREETING = "Hey! What's on your mind? Trips, shopping, writing, code, plans, or just a chat: I'm up for it.";
+
+const chat = document.getElementById("chat");
+const box = document.getElementById("box");
+const sendBtn = document.getElementById("send");
+const planBtn = document.getElementById("plan");
+const newBtn = document.getElementById("newchat");
+const side = document.getElementById("side");
+let chatId = null;        // the chat on screen (null = a brand-new chat that has not been sent yet)
+let busy = false;
+let editFrom = null;      // index of the user message being replaced (null = normal send)
+let controller = null;    // lets the Stop button cancel the request
+let pollTimer = null;
+let attachments = [];     // pictures waiting to be sent (compressed data URLs)
+const previews = document.getElementById("previews");
+
+marked.setOptions({ breaks: true });
+DOMPurify.addHook("afterSanitizeAttributes", function (n) {
+  if (n.tagName === "A") {
+    n.setAttribute("target", "_blank");
+    n.setAttribute("rel", "noopener noreferrer");
+  }
+});
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function flash(btn, label) {
+  const old = btn.textContent;
+  btn.textContent = label;
+  setTimeout(function () { btn.textContent = old; }, 1200);
+}
+
+function setBusy(b) {
+  busy = b;
+  sendBtn.textContent = b ? "Stop" : "Send";
+  sendBtn.classList.toggle("stop", b);
+  sendBtn.classList.toggle("primary", !b);
+  planBtn.disabled = b;
+  newBtn.disabled = b;
+  side.classList.toggle("locked", b);
+}
+
+function resizeBox() {
+  box.style.height = "auto";
+  box.style.height = Math.min(box.scrollHeight, 200) + "px";
+}
+
+/* ---------- rendering of bot replies ---------- */
+function renderBot(container, text) {
+  const slots = [];
+  let md = text.replace(/\[\[(img|map):\s*([^\]]+?)\s*\]\]/g, function (_, kind, q) {
+    slots.push({ kind: kind, q: q });
+    return '\n\n<div data-slot="' + (slots.length - 1) + '"></div>\n\n';
+  });
+  md = md.replace(/\[\[route:\s*([^\]]+?)\s*\]\]/g, function (_, q) {
+    slots.push({ kind: "route", q: q });
+    return '\n\n<div data-slot="' + (slots.length - 1) + '"></div>\n\n';
+  });
+  md = md.replace(/\[\[flight:\s*([^\]]+?)\s*\]\]/g, function (_, q) {
+    slots.push({ kind: "flight", q: q });
+    return '\n\n<div data-slot="' + (slots.length - 1) + '"></div>\n\n';
+  });
+  md = md.replace(/\[\[look:\s*([^\]]+?)\s*\]\]/g, function (_, q) {
+    slots.push({ kind: "look", q: q });
+    return '\n\n<div data-slot="' + (slots.length - 1) + '"></div>\n\n';
+  });
+  md = md.replace(/\[\[photo:\s*(https?:\/\/[^\s|\]]+)\s*(?:\|\s*([^\]]*))?\]\]/g, function (_, url, cap) {
+    slots.push({ kind: "photo", url: url, cap: (cap || "").trim() });
+    return '\n\n<div data-slot="' + (slots.length - 1) + '"></div>\n\n';
+  });
+  md = md.replace(/\[\[action:(\{[\s\S]*?\})\]\]/g, function (_, j) {
+    try {
+      slots.push({ kind: "action", data: JSON.parse(j) });
+      return '\n\n<div data-slot="' + (slots.length - 1) + '"></div>\n\n';
+    } catch (e) {
+      return "";
+    }
+  });
+  container.innerHTML = DOMPurify.sanitize(marked.parse(md));
+  container.querySelectorAll("[data-slot]").forEach(function (node) {
+    fillSlot(node, slots[Number(node.dataset.slot)]);
+  });
+}
+
+function fillSlot(node, slot) {
+  if (slot.kind === "look") {
+    node.replaceWith(lookCard(slot.q));
+    return;
+  }
+  if (slot.kind === "flight") {
+    node.replaceWith(flightCard(slot.q));
+    return;
+  }
+  if (slot.kind === "route") {
+    node.replaceWith(routeCard(slot.q));
+    return;
+  }
+  if (slot.kind === "map") {
+    const a = el("a", "chip", "📍 " + slot.q + " on Google Maps");
+    a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(slot.q);
+    a.target = "_blank";
+    a.rel = "noopener";
+    node.replaceWith(a);
+    return;
+  }
+  if (slot.kind === "photo") {
+    node.className = "photo";
+    const pic = document.createElement("img");
+    pic.src = slot.url;
+    pic.alt = slot.cap;
+    pic.loading = "lazy";
+    pic.referrerPolicy = "no-referrer";
+    pic.onerror = function () { node.remove(); };
+    node.appendChild(pic);
+    if (slot.cap) node.appendChild(el("div", "cap", slot.cap));
+    return;
+  }
+  if (slot.kind === "img") {
+    node.className = "photo";
+    node.textContent = "Loading photo...";
+    fetch("/api/image?q=" + encodeURIComponent(slot.q))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.url) { node.remove(); return; }
+        node.textContent = "";
+        const img = document.createElement("img");
+        img.src = d.url;
+        img.alt = d.title;
+        img.loading = "lazy";
+        node.appendChild(img);
+        node.appendChild(el("div", "cap", "Photo: " + d.title + " (Wikipedia). Check it matches the place."));
+      })
+      .catch(function () { node.remove(); });
+    return;
+  }
+  node.replaceWith(actionCard(slot.data));
+}
+
+/* ---------- route card: map, distance, time and a navigation button ---------- */
+const MODE_WORD = { driving: "by car", "two-wheeler": "by bike or scooter (car roads)", walking: "on foot", bicycling: "by bicycle" };
+
+function fmtMin(m) {
+  return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + (m % 60) + " min";
+}
+
+// Only ever link to Google Maps; the address comes from the server but is checked again here.
+function safeNav(u) {
+  return typeof u === "string" && u.indexOf("https://www.google.com/maps/") === 0 ? u : "";
+}
+
+function navChip(u) {
+  const a = el("a", "chip", "🧭 Navigate in Google Maps");
+  a.href = u;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
+}
+
+function routeCard(q) {
+  const parts = q.split("|").map(function (s) { return s.trim(); }).filter(Boolean);
+  const card = el("div", "card routecard");
+  if (parts.length < 2) {
+    card.appendChild(el("div", "note", "A route needs a start and an end."));
+    return card;
+  }
+  card.appendChild(el("div", "cardtitle", "🗺️ " + parts[0] + " → " + parts[1]));
+  const status = el("div", "note", "Measuring the route...");
+  card.appendChild(status);
+  fetch("/api/route?from=" + encodeURIComponent(parts[0]) + "&to=" + encodeURIComponent(parts[1]) + "&mode=" + encodeURIComponent(parts[2] || "driving"))
+    .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+    .then(function (x) {
+      if (!x.ok) {
+        const err = new Error(x.d.error || "route failed");
+        err.nav = x.d.navigate_link;
+        throw err;
+      }
+      status.remove();
+      drawRoute(card, x.d);
+    })
+    .catch(function (e) {
+      status.textContent = "Couldn't draw this route: " + (e.message || e);
+      const nav = safeNav(e.nav);
+      if (nav) card.appendChild(navChip(nav));
+    });
+  return card;
+}
+
+function drawRoute(card, d) {
+  if (window.L && Array.isArray(d.geometry) && d.geometry.length > 1) {
+    const mapDiv = el("div", "routemap");
+    card.appendChild(mapDiv);
+    try {
+      const map = L.map(mapDiv, { scrollWheelZoom: false });
+      L.tileLayer(d.tile_url, { attribution: d.attribution, maxZoom: 19 }).addTo(map);
+      const line = L.polyline(d.geometry, { weight: 5 }).addTo(map);
+      [d.from, d.to].forEach(function (p, i) {
+        const tip = document.createElement("span");
+        tip.textContent = (i === 0 ? "Start: " : "End: ") + p.label;
+        L.circleMarker([p.lat, p.lon], { radius: 7, weight: 2, fillOpacity: 1 }).addTo(map).bindTooltip(tip);
+      });
+      // The card may not be on the page yet when this runs, so fit the map again once it has a size.
+      const fit = function () { map.invalidateSize(); map.fitBounds(line.getBounds(), { padding: [20, 20] }); };
+      fit();
+      setTimeout(fit, 200);
+    } catch (e) {
+      mapDiv.remove();
+    }
+  }
+  card.appendChild(el("div", "routesum", d.distance_km + " km, about " + fmtMin(d.duration_min) + " " + (MODE_WORD[d.mode] || "")));
+  card.appendChild(el("div", "note", "From: " + d.from.label));
+  card.appendChild(el("div", "note", "To: " + d.to.label));
+  (d.notes || []).forEach(function (n) { card.appendChild(el("div", "note", n)); });
+  const nav = safeNav(d.navigate_link);
+  if (nav) card.appendChild(navChip(nav));
+  card.appendChild(el("div", "note", "Source: " + d.source));
+}
+
+/* ---------- look-around card: Street View ---------- */
+function safeEmbed(u) {
+  return typeof u === "string" && u.indexOf("https://www.google.com/maps/embed/v1/streetview?") === 0 ? u : "";
+}
+
+/* ---------- flight card: a free search link, never a price ---------- */
+function validDate(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return "";
+  const d = new Date(s + "T00:00:00Z");
+  return !isNaN(d) && d.toISOString().slice(0, 10) === s ? s : "";
+}
+
+function flightCard(q) {
+  const p = q.split("|").map(function (x) { return x.trim(); });
+  const from = p[0] || "", to = p[1] || "";
+  const dep = validDate(p[2] || "");
+  const ret = validDate(p[3] || "");
+  const adults = Math.max(1, Math.min(9, parseInt(p[4], 10) || 1));
+  const card = el("div", "card routecard");
+  card.appendChild(el("div", "cardtitle", "✈️ " + from + " → " + to));
+  const when = dep ? (ret ? dep + " to " + ret + " (return)" : dep + " (one way)") : "date not set";
+  card.appendChild(el("div", "note", when + " · " + adults + (adults === 1 ? " traveller" : " travellers")));
+  if (from && to) {
+    let text = "Flights from " + from + " to " + to;
+    if (dep) text += " on " + dep;
+    if (ret) text += " returning " + ret;
+    if (adults > 1) text += " for " + adults + " adults";
+    const a = el("a", "chip", "Open this search on Google Flights");
+    a.href = "https://www.google.com/travel/flights?q=" + encodeURIComponent(text);
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    card.appendChild(a);
+    const code = /^[A-Za-z]{3}$/;
+    if (code.test(from) && code.test(to) && dep) {
+      const ymd = function (d) { return d.slice(2, 4) + d.slice(5, 7) + d.slice(8, 10); };
+      const sk = el("a", "chip", "Compare on Skyscanner");
+      sk.href = "https://www.skyscanner.co.in/transport/flights/" + from.toLowerCase() + "/" + to.toLowerCase() + "/" + ymd(dep) + "/" + (ret ? ymd(ret) + "/" : "") + "?adultsv2=" + adults;
+      sk.target = "_blank";
+      sk.rel = "noopener noreferrer";
+      card.appendChild(sk);
+    }
+  }
+  card.appendChild(el("div", "note", "Price not checked. This app has no live fare source, so the fare you see on Google Flights is the one to trust. Check the date, the airports and the baggage before you book."));
+  return card;
+}
+
+function lookCard(q) {
+  const place = q.trim();
+  const card = el("div", "card routecard");
+  card.appendChild(el("div", "cardtitle", "👀 Look around: " + place));
+  const status = el("div", "note", "Checking Street View...");
+  card.appendChild(status);
+  fetch("/api/look?place=" + encodeURIComponent(place))
+    .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+    .then(function (x) {
+      if (!x.ok) throw new Error(x.d.error || "lookup failed");
+      status.remove();
+      const d = x.d;
+      const emb = safeEmbed(d.embed_url);
+      if (d.status === "ok" && emb) {
+        const f = document.createElement("iframe");
+        f.className = "routemap";
+        f.src = emb;
+        f.loading = "lazy";
+        f.referrerPolicy = "strict-origin-when-cross-origin";
+        f.setAttribute("allowfullscreen", "");
+        f.title = "Street View of " + d.place.label;
+        card.appendChild(f);
+      }
+      card.appendChild(el("div", "note", "Matched to: " + d.place.label + (d.place.precise ? "" : " (middle of an area, so the view may not be the exact spot)")));
+      card.appendChild(el("div", "note", d.note));
+      const nav = typeof d.link === "string" && d.link.indexOf("https://www.google.com/maps/") === 0 ? d.link : "";
+      if (nav && d.status !== "none") {
+        const a = el("a", "chip", "👀 Open Street View in Google Maps");
+        a.href = nav; a.target = "_blank"; a.rel = "noopener noreferrer";
+        card.appendChild(a);
+      }
+    })
+    .catch(function (e) {
+      status.textContent = "Couldn't load Street View: " + (e.message || e);
+    });
+  return card;
+}
+
+function actionCard(d) {
+  const type = ["whatsapp", "email", "call"].indexOf(d.type) >= 0 ? d.type : "whatsapp";
+  const titles = { whatsapp: "💬 WhatsApp message draft", email: "✉️ Email draft", call: "📞 Call script" };
+  const card = el("div", "card");
+  card.appendChild(el("div", "cardtitle", titles[type]));
+
+  const to = document.createElement("input");
+  to.placeholder = type === "email" ? "Email address" : "Phone with country code, e.g. 9779812345678";
+  to.value = d.to || "";
+  card.appendChild(to);
+
+  let subject = null;
+  if (type === "email") {
+    subject = document.createElement("input");
+    subject.placeholder = "Subject";
+    subject.value = d.subject || "";
+    card.appendChild(subject);
+  }
+
+  const text = document.createElement("textarea");
+  text.rows = 6;
+  text.value = d.text || "";
+  card.appendChild(text);
+
+  const row = el("div", "row");
+  if (type === "whatsapp") {
+    const b = el("button", "primary", "Open in WhatsApp");
+    b.onclick = function () {
+      window.open("https://wa.me/" + to.value.replace(/\D/g, "") + "?text=" + encodeURIComponent(text.value), "_blank");
+    };
+    row.appendChild(b);
+  } else if (type === "email") {
+    const b = el("button", "primary", "Open in email app");
+    b.onclick = function () {
+      location.href = "mailto:" + to.value.trim() + "?subject=" + encodeURIComponent(subject.value) + "&body=" + encodeURIComponent(text.value);
+    };
+    row.appendChild(b);
+  } else {
+    const c = el("button", "primary", "Copy script");
+    c.onclick = function () { navigator.clipboard.writeText(text.value); flash(c, "Copied"); };
+    const call = el("button", "", "Call now");
+    call.onclick = function () { location.href = "tel:" + to.value.trim(); };
+    row.appendChild(c);
+    row.appendChild(call);
+  }
+  card.appendChild(row);
+  card.appendChild(el("div", "note", "Nothing is sent from here. Review and edit it, then send it yourself. Paste their reply into the chat and I'll help you decide."));
+  return card;
+}
+
+/* ---------- picture attachments ---------- */
+function compress(file) {
+  return new Promise(function (resolve, reject) {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function () {
+      const s = Math.min(1, 1280 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s);
+      c.height = Math.round(img.height * s);
+      const g = c.getContext("2d");
+      g.fillStyle = "#fff";
+      g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg", 0.8));
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      reject(new Error("Could not read that picture (HEIC photos need converting to JPG or PNG first)."));
+    };
+    img.src = url;
+  });
+}
+
+function renderPreviews() {
+  previews.innerHTML = "";
+  attachments.forEach(function (u, i) {
+    const w = el("div", "thumb");
+    const im = document.createElement("img");
+    im.src = u;
+    w.appendChild(im);
+    const x = el("button", "", "×");
+    x.onclick = function () { attachments.splice(i, 1); renderPreviews(); };
+    w.appendChild(x);
+    previews.appendChild(w);
+  });
+  previews.style.display = attachments.length ? "flex" : "none";
+}
+
+async function addFiles(files) {
+  for (const f of Array.from(files)) {
+    if (!f.type.startsWith("image/")) continue;
+    if (attachments.length >= 4) { alert("Maximum 4 pictures per message."); break; }
+    try { attachments.push(await compress(f)); } catch (e) { alert(e.message); }
+  }
+  renderPreviews();
+}
+
+/* ---------- messages ---------- */
+function addMessage(role, text, raw, imgs) {
+  const wrap = el("div", "msg " + role);
+  wrap._imgs = imgs || [];
+  wrap.dataset.imgs = String(wrap._imgs.length);
+  if (role === "user") wrap.dataset.n = String(chat.querySelectorAll(".msg.user").length);
+  if (role === "user" || role === "bot") wrap.dataset.text = raw !== undefined ? raw : text;
+  const bubble = el("div", "bubble");
+  if (role === "bot") renderBot(bubble, text);
+  else {
+    if (role === "user" && wrap._imgs.length) {
+      const pics = el("div", "pics");
+      wrap._imgs.forEach(function (u) {
+        const im = document.createElement("img");
+        im.src = u;
+        pics.appendChild(im);
+      });
+      bubble.appendChild(pics);
+    }
+    bubble.appendChild(document.createTextNode(text));
+  }
+  wrap.appendChild(bubble);
+
+  if (role === "bot" || role === "user") {
+    const tools = el("div", "tools");
+    const copy = el("button", "", "Copy");
+    copy.onclick = function () { navigator.clipboard.writeText(wrap.dataset.text); flash(copy, "Copied"); };
+    tools.appendChild(copy);
+    if (role === "user") {
+      const edit = el("button", "", "Edit");
+      edit.onclick = function () { startEdit(wrap); };
+      tools.appendChild(edit);
+    }
+    wrap.appendChild(tools);
+  }
+  chat.appendChild(wrap);
+  chat.scrollTop = chat.scrollHeight;
+  return wrap;
+}
+
+function addTyping() {
+  const w = el("div", "msg bot");
+  w.appendChild(el("div", "bubble", "Thinking..."));
+  chat.appendChild(w);
+  chat.scrollTop = chat.scrollHeight;
+  return w;
+}
+
+// Edit ANY of your earlier messages: it goes back into the box and everything after it is removed.
+function startEdit(wrap) {
+  if (busy) return;
+  const kids = Array.from(chat.children);
+  const after = kids.length - kids.indexOf(wrap) - 1;
+  if (after > 1 && !confirm("Editing this message removes everything after it from the chat. Continue?")) return;
+  box.value = wrap.dataset.text;
+  attachments = (wrap._imgs || []).slice();
+  renderPreviews();
+  editFrom = Number(wrap.dataset.n);
+  while (chat.lastElementChild !== wrap) chat.lastElementChild.remove();
+  wrap.remove();
+  resizeBox();
+  box.focus();
+}
+
+async function send(message, opts) {
+  opts = opts || {};
+  const imgs = opts.plan ? [] : attachments.slice();
+  if (busy || (!message.trim() && !imgs.length)) return;
+  if (!message.trim()) message = "Please look at the attached picture(s).";
+  if (!opts.plan) { attachments = []; renderPreviews(); }
+  chat.querySelectorAll(".stopnote").forEach(function (n) { n.remove(); });
+  if (!chatId) { chatId = makeId(); remember(); }
+  setBusy(true);
+  const wrap = addMessage("user", opts.label || message, message, imgs);
+  const typing = addTyping();
+  controller = new AbortController();
+  pollTimer = setInterval(async function () {
+    try {
+      const r = await fetch("/api/status?chat=" + encodeURIComponent(chatId));
+      const d = await r.json();
+      if (d.status) typing.querySelector(".bubble").textContent = d.status;
+    } catch (e) {}
+  }, 1000);
+  try {
+    const r = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+      body: JSON.stringify({ message: message, chatId: chatId, editFrom: editFrom, plan: !!opts.plan, images: imgs.map(function (u) { return { mime: "image/jpeg", data: u.split(",")[1] }; }) })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Request failed");
+    editFrom = null;
+    refreshList();
+    typing.remove();
+    const botWrap = addMessage("bot", d.reply);
+    if (d.used && d.used.length) {
+      botWrap.appendChild(el("div", "cap", "🔎 Checked: " + d.used.join("  •  ")));
+    }
+  } catch (e) {
+    typing.remove();
+    wrap.remove();
+    if (!opts.plan) {
+      box.value = box.value.trim() ? message + "\n" + box.value : message;
+      attachments = imgs.concat(attachments).slice(0, 4);
+      renderPreviews();
+      resizeBox();
+    }
+    if (e.name === "AbortError") {
+      chat.appendChild(el("div", "cap stopnote", "Stopped." + (opts.plan ? "" : " Your message is back in the box: edit it and send again.")));
+    } else {
+      let msg = String(e.message || e);
+      if (/429|quota|RESOURCE_EXHAUSTED/i.test(msg)) {
+        msg = "Free-tier rate limit reached. Wait about a minute, then press Enter again." + (opts.plan ? "" : " (Your message is back in the box.)");
+      }
+      if (/503|UNAVAILABLE|high demand/i.test(msg)) {
+        msg = "Google's free Gemini server is busy right now (not your fault, and I already retried). Wait a minute and press Enter again." + (opts.plan ? "" : " (Your message is back in the box.)");
+      }
+      addMessage("error", msg);
+    }
+  } finally {
+    clearInterval(pollTimer);
+    controller = null;
+    setBusy(false);
+    chat.scrollTop = chat.scrollHeight;
+  }
+}
+
+function stop() {
+  if (controller) controller.abort();
+}
+
+function submit() {
+  const t = box.value.trim();
+  if ((!t && !attachments.length) || busy) return;
+  box.value = "";
+  resizeBox();
+  send(t);
+}
+
+function transcript() {
+  return Array.from(chat.querySelectorAll(".msg.user, .msg.bot"))
+    .filter(function (m) { return m.dataset.text; })
+    .map(function (m) { const n = Number(m.dataset.imgs || 0); return (m.classList.contains("user") ? "You: " : "Bot: ") + m.dataset.text + (n ? " [+" + n + " picture(s)]" : ""); })
+    .join("\n\n---\n\n");
+}
+
+box.addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    if (!busy) submit();
+  } else if (e.key === "Escape" && busy) {
+    stop();
+  } else if (e.key === "ArrowUp" && !box.value && !busy) {
+    const users = chat.querySelectorAll(".msg.user");
+    if (users.length) { e.preventDefault(); startEdit(users[users.length - 1]); }
+  }
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && busy) stop();
+});
+box.addEventListener("input", resizeBox);
+document.getElementById("attach").onclick = function () { document.getElementById("file").click(); };
+document.getElementById("file").onchange = function () { addFiles(this.files); this.value = ""; };
+box.addEventListener("paste", function (e) {
+  const files = Array.from((e.clipboardData && e.clipboardData.files) || []).filter(function (f) { return f.type.startsWith("image/"); });
+  if (files.length) { e.preventDefault(); addFiles(files); }
+});
+document.addEventListener("dragover", function (e) { e.preventDefault(); });
+document.addEventListener("drop", function (e) {
+  e.preventDefault();
+  if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+});
+sendBtn.onclick = function () { if (busy) stop(); else submit(); };
+planBtn.onclick = function () { send(PLAN_PROMPT, { plan: true, label: PLAN_LABEL }); };
+
+document.getElementById("copychat").onclick = function () {
+  navigator.clipboard.writeText(transcript());
+  flash(this, "Copied");
+};
+document.getElementById("savechat").onclick = function () {
+  const blob = new Blob([transcript()], { type: "text/markdown" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "chat.md";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+/* ---------- chat list (sidebar) ---------- */
+const listEl = document.getElementById("chatlist");
+let chats = [];
+
+function makeId() {
+  const a = new Uint8Array(8);
+  crypto.getRandomValues(a);
+  return Array.from(a, function (x) { return x.toString(16).padStart(2, "0"); }).join("");
+}
+
+function remember() {
+  try {
+    if (chatId) localStorage.setItem("buddy.chat", chatId);
+    else localStorage.removeItem("buddy.chat");
+  } catch (e) {}
+}
+
+function ago(ts) {
+  const s = (Date.now() - ts) / 1000;
+  if (s < 90) return "just now";
+  if (s < 3600) return Math.round(s / 60) + " min ago";
+  if (s < 86400) return Math.round(s / 3600) + " h ago";
+  if (s < 7 * 86400) return Math.round(s / 86400) + " d ago";
+  return new Date(ts).toLocaleDateString();
+}
+
+function renderList() {
+  listEl.innerHTML = "";
+  if (!chats.length) {
+    listEl.appendChild(el("div", "note empty", "Your chats will show up here."));
+    return;
+  }
+  chats.forEach(function (c) {
+    const item = el("div", "item" + (c.id === chatId ? " active" : ""));
+    const open = el("button", "open");
+    open.appendChild(el("span", "ititle", c.title));
+    open.appendChild(el("span", "itime", ago(c.updated)));
+    open.onclick = function () { openChat(c.id); };
+    const ren = el("button", "mini", "✎");
+    ren.title = "Rename";
+    ren.setAttribute("aria-label", "Rename chat");
+    ren.onclick = function () { renameChat(c); };
+    const del = el("button", "mini", "✕");
+    del.title = "Delete";
+    del.setAttribute("aria-label", "Delete chat");
+    del.onclick = function () { deleteChat(c); };
+    item.appendChild(open);
+    item.appendChild(ren);
+    item.appendChild(del);
+    listEl.appendChild(item);
+  });
+}
+
+async function refreshList() {
+  try {
+    const r = await fetch("/api/chats");
+    chats = await r.json();
+  } catch (e) {
+    chats = [];
+  }
+  renderList();
+}
+
+async function renameChat(c) {
+  const t = prompt("Rename chat", c.title);
+  if (t === null || !t.trim()) return;
+  await fetch("/api/chats/" + c.id + "/rename", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title: t })
+  });
+  refreshList();
+}
+
+async function deleteChat(c) {
+  if (busy) return;
+  if (!confirm("Delete \"" + c.title + "\" for good? This can't be undone.")) return;
+  await fetch("/api/chats/" + c.id, { method: "DELETE" });
+  if (c.id === chatId) newChat();
+  refreshList();
+}
+
+function closeSide() { document.body.classList.remove("sideopen"); }
+
+function showMessages(msgs) {
+  chat.innerHTML = "";
+  if (!msgs.length) addMessage("bot", GREETING);
+  msgs.forEach(function (m) {
+    if (m.role === "user") addMessage("user", m.text === PLAN_PROMPT ? PLAN_LABEL : m.text, m.text, m.images);
+    else addMessage("bot", m.text);
+  });
+}
+
+function resetComposer() {
+  editFrom = null;
+  attachments = [];
+  renderPreviews();
+}
+
+async function openChat(id) {
+  if (busy) return;
+  const r = await fetch("/api/chats/" + id);
+  if (!r.ok) { newChat(); return; }
+  const d = await r.json();
+  chatId = id;
+  remember();
+  resetComposer();
+  showMessages(d.messages);
+  renderList();
+  closeSide();
+  box.focus();
+}
+
+// A new chat is just an empty page. It is saved as its own chat on the first message; old chats stay in the list.
+function newChat() {
+  if (busy) return;
+  chatId = null;
+  remember();
+  resetComposer();
+  box.value = "";
+  resizeBox();
+  showMessages([]);
+  renderList();
+  closeSide();
+  box.focus();
+}
+
+document.getElementById("menu").onclick = function () { document.body.classList.toggle("sideopen"); };
+document.getElementById("scrim").onclick = closeSide;
+document.getElementById("sideNew").onclick = newChat;
+newBtn.onclick = newChat;
+
+async function init() {
+  await refreshList();
+  let id = null;
+  try { id = localStorage.getItem("buddy.chat"); } catch (e) {}
+  if (!id || !chats.some(function (c) { return c.id === id; })) id = chats.length ? chats[0].id : null;
+  if (id) await openChat(id);
+  else newChat();
+}
+init();
+</script>
+</body>
+</html>

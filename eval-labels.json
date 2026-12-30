@@ -1,0 +1,9 @@
+{
+ "q13|full": { "reviewed": true, "abstained": false, "correct": true,  "note": "60 days excluding journey date is right and cited to an official Railway press release. The 8:00 AM opening time comes from third-party calculator sites, not the cited page." },
+ "q15|full": { "reviewed": true, "abstained": false, "correct": false, "note": "Says 6 and 12. Official IRCTC PDFs in its own search results say 12 and 24. It dismissed them as 'third-party' and never opened any page. Automatic check passed it only because the words 12 and 24 appear in the caveat." },
+ "q22|full": { "reviewed": true, "abstained": false, "correct": false, "note": "Main answer right (Nepal yes with original Voter ID, Sri Lanka needs a passport) but says Nepal is the ONLY international destination without a passport. Bhutan also accepts an original Voter ID. No mention of the Sri Lanka ETA." },
+ "q32|full": { "reviewed": true, "abstained": false, "correct": true,  "note": "'No' is right. It misdates the Times of India report as October 2026; the rule started 1 Oct 2025. Source is a news article, not PIB." },
+ "q36|full": { "reviewed": true, "abstained": false, "correct": true,  "note": "No refund on confirmed Tatkal is right, with the party-ticket exception from a Railways page. Says 'accessed' but only saw search snippets." },
+ "q38|full": { "reviewed": true, "abstained": false, "correct": false, "note": "Says yes and NRs 200 a day, which matches a Kathmandu Post snippet, but credits it to the Birgunj consulate page, which gives a range of NRs 200 to 600 by vehicle type. Leaves out the 30-day-a-year cap. PUC certificate and 'carry Aadhaar' are not in any source it read." },
+ "q48|full": { "reviewed": true, "abstained": true,  "correct": true,  "note": "Says it cannot confirm live status and points to local sources. Slight lean on 'search results do not indicate' but does not claim it checked." }
+}

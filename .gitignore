@@ -1,0 +1,11 @@
+.env
+node_modules/
+chats/
+logs/
+eval-cache/
+eval-runs/
+trip-itinerary.md
+profile.txt
+*.bak
+
+map-cache/

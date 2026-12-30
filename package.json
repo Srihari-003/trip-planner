@@ -1,0 +1,34 @@
+{
+  "name": "sg-pwbot-geonext-screenshot-extraction",
+  "version": "1.0.0",
+  "description": "Extract Screenshot From Geonext",
+  "main": "index.js",
+  "scripts": {
+    "screenshots": "playwright test --project=extract",
+    "screenshots:headed": "playwright test --project=extract --headed",
+    "test:unit": "playwright test --project=unit",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SpeeHive/sg-pwbot-geonext-screenshot-extraction.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/SpeeHive/sg-pwbot-geonext-screenshot-extraction/issues"
+  },
+  "homepage": "https://github.com/SpeeHive/sg-pwbot-geonext-screenshot-extraction#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.62.1",
+    "@types/node": "^22.20.1",
+    "dotenv": "^16.6.1",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@azure/msal-node": "^7.2.1",
+    "exceljs": "^4.4.0",
+    "jszip": "^3.10.1"
+  }
+}
